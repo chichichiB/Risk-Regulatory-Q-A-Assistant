@@ -23,10 +23,15 @@ def create_app(service=None) -> FastAPI:
             except Exception as exc:
                 # Do not log connection strings, credentials or provider payloads.
                 logger.error("Runtime unavailable (%s); check corpus, database and model cache", type(exc).__name__)
-        yield
+        try:
+            yield
+        finally:
+            close = getattr(app.state.service, "close", None)
+            if close:
+                close()
 
     app = FastAPI(title="Risk Regulatory Q&A", version="0.1.0", lifespan=lifespan,
-                  description="Questions over a frozen five-document OSFI/Basel corpus.")
+                  description="English and French questions over a frozen OSFI/Basel corpus.")
     app.state.service = service
 
     def readiness() -> ReadinessReport:
@@ -49,7 +54,10 @@ def create_app(service=None) -> FastAPI:
         if not readiness().ready:
             response.status_code = 503
             return AnswerResult(status="service_error", corpus_release=getattr(app.state.service, "release_id", "unavailable"),
-                                trace_id=uuid4().hex, reason="Service is not ready; inspect /ready.")
+                                trace_id=uuid4().hex, reason=(
+                                    "Le service n'est pas prêt ; consultez /ready."
+                                    if request.response_language == "fr" else
+                                    "Service is not ready; inspect /ready."))
         try:
             answer = app.state.service.answer(request)
         except InputValidationError as exc:

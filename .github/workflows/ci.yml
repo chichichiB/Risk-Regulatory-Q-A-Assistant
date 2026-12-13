@@ -22,4 +22,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose build api
+      - run: docker compose -f compose.yaml -f compose.bilingual.yaml -f compose.phoenix.yaml config --quiet
+      - run: docker compose -f compose.yaml -f compose.bilingual.yaml build api frontend

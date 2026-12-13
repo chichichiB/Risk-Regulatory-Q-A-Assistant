@@ -19,6 +19,7 @@ from risk_qa.corpus import load_manifest
 from risk_qa.eval_contracts import load_dataset, verify_dataset_hash
 from risk_qa.llm import LLMClient, SemanticVerdicts, SpendLedger
 from risk_qa.metrics import score_answers, score_retrieval
+from risk_qa.observability import Observation
 from risk_qa.runtime import build_retriever
 
 
@@ -28,6 +29,15 @@ def digest(path):
 
 def run_evaluation(dataset_path: Path, mode: str, output_dir: Path) -> Path:
     settings = Settings()
+    observation = Observation.from_settings(settings)
+    try:
+        return _run_evaluation(dataset_path, mode, output_dir, settings, observation)
+    finally:
+        observation.close()
+
+
+def _run_evaluation(dataset_path: Path, mode: str, output_dir: Path,
+                    settings: Settings, observation: Observation) -> Path:
     verify_dataset_hash(dataset_path)
     pages = [PageRecord.model_validate_json(line) for line in
              (settings.data_dir / "prepared/pages.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -96,11 +106,12 @@ def run_evaluation(dataset_path: Path, mode: str, output_dir: Path) -> Path:
         ledger = SpendLedger(settings.max_run_usd)
         clients = []
         def factory():
-            client = LLMClient(settings, ledger)
+            client = LLMClient(settings, ledger, observation)
             clients.append(client)
             return client
         service = AnswerService(retriever, factory, release, manifest.reference_date,
-                                settings.request_timeout_seconds, settings.max_output_tokens)
+                                settings.request_timeout_seconds, settings.max_output_tokens,
+                                observation=observation)
         results, judgments = {}, {}
         for item in items:
             before = time.perf_counter()
@@ -111,12 +122,13 @@ def run_evaluation(dataset_path: Path, mode: str, output_dir: Path) -> Path:
             if result.status == "answered":
                 try:
                     judge = factory()
-                    judged = judge.complete(SemanticVerdicts, [
-                        {"role": "system", "content": prompts.VERIFY + " Independently assess this final answer; do not assume prior verification was correct."},
-                        {"role": "user", "content": json.dumps({"question": item.question,
-                         "claims": [c.model_dump() for c in result.claims],
-                         "evidence": [p.model_dump() for p in result.citations]})},
-                    ], settings.max_output_tokens)
+                    with observation.request(uuid4().hex, request, release, name="evaluation_judge"):
+                        judged = judge.complete(SemanticVerdicts, [
+                            {"role": "system", "content": prompts.VERIFY + " Independently assess this final answer; do not assume prior verification was correct."},
+                            {"role": "user", "content": json.dumps({"question": item.question,
+                             "claims": [c.model_dump() for c in result.claims],
+                             "evidence": [p.model_dump() for p in result.citations]})},
+                        ], settings.max_output_tokens)
                     judgments[item.item_id] = SemanticVerdicts.model_validate(judged).verdicts
                 except Exception as exc:
                     judge_error = type(exc).__name__

@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data")
     openai_api_key: SecretStr | None = None
     openai_model: str = ""
+    phoenix_tracing: bool = False
+    phoenix_endpoint: str = "http://127.0.0.1:6006/v1/traces"
+    phoenix_project: str = "risk-regulatory-qa"
     openai_input_usd_per_million: Decimal | None = None
     openai_output_usd_per_million: Decimal | None = None
     max_run_usd: Decimal = Field(default=Decimal("0"), ge=0)

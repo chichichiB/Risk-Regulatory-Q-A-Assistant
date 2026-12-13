@@ -1,0 +1,249 @@
+{
+  "kind": "bilingual_development_smoke",
+  "release_id": "9ce3f632c6507384d4ca2988",
+  "models": {
+    "embedding": {
+      "id": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+    },
+    "reranker": {
+      "id": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+      "revision": "1427fd652930e4ba29e8149678df786c240d8825"
+    }
+  },
+  "human_audit_count": 0,
+  "answer_check_time": "2026-12-06T16:23:04.847769+00:00",
+  "answer_provider_calls": 8,
+  "answers": [
+    {
+      "expected_language": "fr",
+      "question": "Selon la ligne directrice B-13 du BSIF, que faut-il faire après un cyberincident de gravité élevée ?",
+      "http_status": 200,
+      "status": "answered",
+      "provider_calls": 4,
+      "citations": [
+        {
+          "doc_id": "osfi-b13-fr",
+          "pdf_page_index": 26,
+          "passage_id": "osfi-b13-fr:7246d30ad2594510:p26:1202-2143"
+        }
+      ]
+    },
+    {
+      "expected_language": "en",
+      "question": "According to OSFI B-13, what investigation is required after a high-severity cyber incident?",
+      "http_status": 200,
+      "status": "answered",
+      "provider_calls": 4,
+      "citations": [
+        {
+          "doc_id": "osfi-b13",
+          "pdf_page_index": 23,
+          "passage_id": "osfi-b13:596f3f39cf91093f:p23:0-1689"
+        }
+      ]
+    }
+  ],
+  "retrieval_check_time": "2026-12-06T16:26:52.766473+00:00",
+  "retrieval_provider_calls": 0,
+  "retrieval": [
+    {
+      "language": "fr",
+      "question": "Selon la ligne directrice B-13 du BSIF, que faut-il faire après un cyberincident de gravité élevée ?",
+      "expected_french_pdf_page": 26,
+      "french_page_in_top5": true,
+      "evidence": [
+        {
+          "doc_id": "osfi-e21",
+          "pdf_page_index": 17,
+          "passage_id": "osfi-e21:7742aeeffb754d29:p17:0-1868"
+        },
+        {
+          "doc_id": "osfi-b13-fr",
+          "pdf_page_index": 26,
+          "passage_id": "osfi-b13-fr:7246d30ad2594510:p26:1202-2143"
+        },
+        {
+          "doc_id": "osfi-b13-fr",
+          "pdf_page_index": 2,
+          "passage_id": "osfi-b13-fr:7246d30ad2594510:p2:0-1480"
+        },
+        {
+          "doc_id": "osfi-b13-fr",
+          "pdf_page_index": 26,
+          "passage_id": "osfi-b13-fr:7246d30ad2594510:p26:0-1365"
+        },
+        {
+          "doc_id": "osfi-b13-fr",
+          "pdf_page_index": 17,
+          "passage_id": "osfi-b13-fr:7246d30ad2594510:p17:0-1512"
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "According to OSFI B-13, what investigation is required after a high-severity cyber incident?",
+      "expected_french_pdf_page": 26,
+      "french_page_in_top5": false,
+      "evidence": [
+        {
+          "doc_id": "osfi-b13",
+          "pdf_page_index": 23,
+          "passage_id": "osfi-b13:596f3f39cf91093f:p23:0-1689"
+        },
+        {
+          "doc_id": "osfi-b10",
+          "pdf_page_index": 27,
+          "passage_id": "osfi-b10:21ebc825b6f7bb38:p27:0-1587"
+        },
+        {
+          "doc_id": "osfi-b13",
+          "pdf_page_index": 22,
+          "passage_id": "osfi-b13:596f3f39cf91093f:p22:0-1633"
+        },
+        {
+          "doc_id": "osfi-b10",
+          "pdf_page_index": 22,
+          "passage_id": "osfi-b10:21ebc825b6f7bb38:p22:0-1589"
+        },
+        {
+          "doc_id": "osfi-b10",
+          "pdf_page_index": 25,
+          "passage_id": "osfi-b10:21ebc825b6f7bb38:p25:1413-2465"
+        }
+      ]
+    },
+    {
+      "language": "fr",
+      "question": "Selon B-13 du BSIF, qui doit diriger les activités liées aux technologies et à la cybersécurité ?",
+      "expected_french_pdf_page": 5,
+      "french_page_in_top5": true,
+      "evidence": [
+        {
+          "doc_id": "osfi-b13-fr",
+          "pdf_page_index": 4,
+          "passage_id": "osfi-b13-fr:7246d30ad2594510:p4:1204-2242"
+        },
+        {
+          "doc_id": "osfi-b13-fr",
+          "pdf_page_index": 5,
+          "passage_id": "osfi-b13-fr:7246d30ad2594510:p5:0-1497"
+        },
+        {
+          "doc_id": "osfi-b13-fr",
+          "pdf_page_index": 3,
+          "passage_id": "osfi-b13-fr:7246d30ad2594510:p3:1181-2524"
+        },
+        {
+          "doc_id": "osfi-b13-fr",
+          "pdf_page_index": 8,
+          "passage_id": "osfi-b13-fr:7246d30ad2594510:p8:0-1479"
+        },
+        {
+          "doc_id": "osfi-b13-fr",
+          "pdf_page_index": 6,
+          "passage_id": "osfi-b13-fr:7246d30ad2594510:p6:0-1529"
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "According to OSFI B-13, who is accountable for directing technology and cyber security activities?",
+      "expected_french_pdf_page": 5,
+      "french_page_in_top5": false,
+      "evidence": [
+        {
+          "doc_id": "osfi-b13",
+          "pdf_page_index": 5,
+          "passage_id": "osfi-b13:596f3f39cf91093f:p5:0-2042"
+        },
+        {
+          "doc_id": "osfi-b13",
+          "pdf_page_index": 7,
+          "passage_id": "osfi-b13:596f3f39cf91093f:p7:0-1646"
+        },
+        {
+          "doc_id": "osfi-b13",
+          "pdf_page_index": 4,
+          "passage_id": "osfi-b13:596f3f39cf91093f:p4:0-1855"
+        },
+        {
+          "doc_id": "osfi-b10",
+          "pdf_page_index": 25,
+          "passage_id": "osfi-b10:21ebc825b6f7bb38:p25:1413-2465"
+        },
+        {
+          "doc_id": "osfi-b10",
+          "pdf_page_index": 27,
+          "passage_id": "osfi-b10:21ebc825b6f7bb38:p27:0-1587"
+        }
+      ]
+    },
+    {
+      "language": "fr",
+      "question": "Selon B-13 du BSIF, quelles mesures d’authentification et de contrôle des accès faut-il appliquer ?",
+      "expected_french_pdf_page": 23,
+      "french_page_in_top5": true,
+      "evidence": [
+        {
+          "doc_id": "osfi-b13-fr",
+          "pdf_page_index": 23,
+          "passage_id": "osfi-b13-fr:7246d30ad2594510:p23:0-1429"
+        },
+        {
+          "doc_id": "osfi-b13-fr",
+          "pdf_page_index": 24,
+          "passage_id": "osfi-b13-fr:7246d30ad2594510:p24:0-1432"
+        },
+        {
+          "doc_id": "osfi-b10",
+          "pdf_page_index": 25,
+          "passage_id": "osfi-b10:21ebc825b6f7bb38:p25:1413-2465"
+        },
+        {
+          "doc_id": "osfi-e21",
+          "pdf_page_index": 17,
+          "passage_id": "osfi-e21:7742aeeffb754d29:p17:0-1868"
+        },
+        {
+          "doc_id": "osfi-b13-fr",
+          "pdf_page_index": 22,
+          "passage_id": "osfi-b13-fr:7246d30ad2594510:p22:0-1456"
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "What authentication and access controls does OSFI B-13 expect?",
+      "expected_french_pdf_page": 23,
+      "french_page_in_top5": false,
+      "evidence": [
+        {
+          "doc_id": "osfi-b10",
+          "pdf_page_index": 25,
+          "passage_id": "osfi-b10:21ebc825b6f7bb38:p25:1413-2465"
+        },
+        {
+          "doc_id": "osfi-b10",
+          "pdf_page_index": 27,
+          "passage_id": "osfi-b10:21ebc825b6f7bb38:p27:0-1587"
+        },
+        {
+          "doc_id": "osfi-b10",
+          "pdf_page_index": 16,
+          "passage_id": "osfi-b10:21ebc825b6f7bb38:p16:0-1551"
+        },
+        {
+          "doc_id": "osfi-cg",
+          "pdf_page_index": 14,
+          "passage_id": "osfi-cg:b2234f5402d395ad:p14:0-1563"
+        },
+        {
+          "doc_id": "osfi-b10",
+          "pdf_page_index": 7,
+          "passage_id": "osfi-b10:21ebc825b6f7bb38:p7:0-1880"
+        }
+      ]
+    }
+  ]
+}

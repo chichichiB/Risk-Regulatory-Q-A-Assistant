@@ -7,6 +7,7 @@ from risk_qa.config import Settings
 from risk_qa.corpus import load_manifest
 from risk_qa.embeddings import Embedder
 from risk_qa.llm import LLMClient, SpendLedger
+from risk_qa.observability import Observation
 from risk_qa.rerank import Reranker
 from risk_qa.retrieval import Retriever
 from risk_qa.store import CorpusStore
@@ -30,6 +31,7 @@ def build_service(settings: Settings) -> AnswerService:
     retriever, release = build_retriever(settings)
     manifest = load_manifest(settings.corpus_manifest)
     ledger = SpendLedger(settings.max_run_usd)
+    observation = Observation.from_settings(settings)
 
     def readiness():
         reasons = []
@@ -47,6 +49,6 @@ def build_service(settings: Settings) -> AnswerService:
             reasons.append("The corpus database is unavailable.")
         return reasons
 
-    return AnswerService(retriever, lambda: LLMClient(settings, ledger), release,
+    return AnswerService(retriever, lambda: LLMClient(settings, ledger, observation), release,
                          manifest.reference_date, settings.request_timeout_seconds,
-                         settings.max_output_tokens, readiness)
+                         settings.max_output_tokens, readiness, observation)

@@ -13,6 +13,7 @@ from risk_qa import prompts
 from risk_qa.citations import render_verified, verify_claims
 from risk_qa.contracts import AnswerResult, AskRequest, ReadinessReport
 from risk_qa.llm import DraftAnswer, EvidenceGrade, QueryRewrite, RouteDecision, SemanticVerdicts
+from risk_qa.observability import Observation
 
 
 class AgentState(TypedDict, total=False):
@@ -31,21 +32,43 @@ class AgentState(TypedDict, total=False):
 class AnswerService:
     def __init__(self, retriever, llm_factory: Callable, release_id: str, reference_date: date,
                  timeout_seconds: float = 120, max_output_tokens: int = 1500,
-                 readiness_check: Callable[[], list[str]] | None = None):
+                 readiness_check: Callable[[], list[str]] | None = None,
+                 observation: Observation | None = None):
         self.retriever, self.llm_factory = retriever, llm_factory
         self.release_id, self.reference_date = release_id, reference_date
         self.timeout_seconds, self.max_output_tokens = timeout_seconds, max_output_tokens
         self.readiness_check = readiness_check
+        self.observation = observation or Observation()
 
     def readiness(self) -> ReadinessReport:
         reasons = self.readiness_check() if self.readiness_check else []
         return ReadinessReport(ready=not reasons, reasons=reasons)
 
     def answer(self, request: AskRequest) -> AnswerResult:
-        trace, calls = uuid4().hex, 0
+        trace = uuid4().hex
+        with self.observation.request(trace, request, self.release_id) as observed:
+            result = self._answer(request, trace)
+            observed.finish(result)
+            return result
+
+    def close(self) -> None:
+        self.observation.close()
+
+    def _answer(self, request: AskRequest, trace: str) -> AnswerResult:
+        calls = 0
         deadline = time.monotonic() + self.timeout_seconds
 
         def result(status, reason=None, **kwargs):
+            if request.response_language == "fr":
+                reason = {
+                    "This corpus supports only its frozen reference date.":
+                        "Ce corpus ne couvre que sa date de référence figée.",
+                    "Specify OSFI or Basel.": "Précisez le BSIF ou le Comité de Bâle.",
+                    "The selected documents did not provide sufficient verified support.":
+                        "Les documents sélectionnés ne fournissent pas de preuves vérifiées suffisantes.",
+                    "A dependency, output validation, timeout or configured budget prevented completion.":
+                        "Une dépendance, la validation du résultat, le délai ou le budget configuré a empêché de terminer la demande.",
+                }.get(reason, reason)
             return AnswerResult(status=status, reason=reason, corpus_release=self.release_id,
                                 trace_id=trace, provider_calls=calls, **kwargs)
 
@@ -69,6 +92,7 @@ class AnswerService:
                     raise RuntimeError("Provider call bound reached")
                 calls += 1
                 payload = {"question": request.question, "requested_authority": request.authority,
+                           "response_language": request.response_language,
                            "reference_date": str(self.reference_date), "state": state}
                 messages = [{"role": "system", "content": instruction},
                             {"role": "user", "content": json.dumps(payload, default=lambda v: v.model_dump())}]
@@ -143,7 +167,7 @@ class AnswerService:
             for name, node in [("route", route), ("retrieve", retrieve), ("grade", grade),
                                ("rewrite", rewrite), ("generate", generate), ("verify", verify),
                                ("repair", repair), ("refuse", refuse)]:
-                graph.add_node(name, node)
+                graph.add_node(name, self.observation.node(name, node))
             graph.add_edge(START, "route")
             graph.add_conditional_edges("route", lambda s: "retrieve" if s["status"] == "working" else END)
             graph.add_edge("retrieve", "grade")

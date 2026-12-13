@@ -1,6 +1,7 @@
 """Deterministic sparse ranking over one immutable corpus release."""
 
 import re
+import unicodedata
 from typing import Any
 
 from rank_bm25 import BM25Okapi
@@ -10,7 +11,8 @@ from risk_qa.contracts import EvidencePassage
 
 
 def tokenize(text: str) -> list[str]:
-    return re.findall(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", text.lower())
+    normalized = unicodedata.normalize("NFC", text.casefold())
+    return re.findall(r"[^\W_]+(?:[.-][^\W_]+)*", normalized)
 
 
 class SparseIndex:

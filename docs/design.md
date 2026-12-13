@@ -1,5 +1,7 @@
 # Risk Regulatory Q&A Assistant Technical Design
 
+> This design covers the original five-document English release. See [bilingual support](bilingual-support.md), [the chat UI](../frontend/README.md) and [Phoenix tracing](observability.md) for the current implementation.
+
 **Status:** Approved by the project owner on 6 October 2026. This is the historical design record, not a current verification report. The implementation and completed retrieval, live development smoke, and held-out answer measurements are tracked in [verification.md](verification.md) and [evaluation.md](evaluation.md). Example thresholds below were design starting points, not achieved metrics; the answer run also records four routing mismatches and no human audit.
 
 ## Purpose and scope

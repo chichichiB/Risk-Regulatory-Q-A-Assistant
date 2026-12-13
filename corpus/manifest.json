@@ -1,6 +1,6 @@
 {
-  "release_id": "fa82be6139b9eb4af71bce55",
-  "reference_date": "2026-10-06",
+  "release_id": "9ce3f632c6507384d4ca2988",
+  "reference_date": "2026-12-06",
   "sources": [
     {
       "doc_id": "osfi-e21",
@@ -76,13 +76,28 @@
       "effective_to": null,
       "language": "en",
       "status": "final"
+    },
+    {
+      "doc_id": "osfi-b13-fr",
+      "title": "Gestion du risque lié aux technologies et du cyberrisque",
+      "authority": "OSFI",
+      "source_url": "https://www.osfi-bsif.gc.ca/fr/consignes/repertoire-consignes/gestion-du-risque-lie-technologies-du-cyberrisque",
+      "pdf_url": "https://www.osfi-bsif.gc.ca/fr/print/pdf/node/570",
+      "sha256": "7246d30ad25945106f09334098338b9dcf5215a63d23c4a48857e53e0887c75a",
+      "page_count": 27,
+      "retrieved_at": "2026-12-06T15:22:05.586136+00:00",
+      "published_at": "2022-07-31",
+      "effective_from": null,
+      "effective_to": null,
+      "language": "fr",
+      "status": "final"
     }
   ],
   "extraction_version": "pypdf-6.19.0-layout-v1",
   "chunk_tokens": 320,
   "overlap_tokens": 40,
   "model_revisions": {
-    "embedding": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
-    "reranker": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+    "embedding": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "reranker": "1427fd652930e4ba29e8149678df786c240d8825"
   }
 }

@@ -19,8 +19,15 @@ def validate_vector(vector) -> list[float]:
 
 
 class Embedder:
-    def __init__(self, model, limits):
+    def __init__(self, model, limits, model_id="BAAI/bge-small-en-v1.5"):
         self.model, self.limits = model, limits
+        # Prefixes are part of the model contract, not user-editable retrieval tuning.
+        if model_id == "intfloat/multilingual-e5-small":
+            self.query_prefix, self.passage_prefix = "query: ", "passage: "
+        elif model_id == "BAAI/bge-small-en-v1.5":
+            self.query_prefix, self.passage_prefix = QUERY_PREFIX, ""
+        else:
+            raise ValueError(f"Unsupported embedding model: {model_id}")
 
     @classmethod
     def load(cls, manifest_path: Path, cache_dir: Path):
@@ -30,15 +37,20 @@ class Embedder:
         model = SentenceTransformer(spec["id"], revision=spec["revision"],
                                     cache_folder=str(cache_dir), local_files_only=True,
                                     trust_remote_code=False, device="cpu")
-        return cls(model, TokenLimits(manifest_path, cache_dir))
+        return cls(model, TokenLimits(manifest_path, cache_dir), model_id=spec["id"])
 
     def encode_query(self, text: str) -> list[float]:
         self.limits.validate_query(text)
-        return validate_vector(self.model.encode([QUERY_PREFIX + text],
+        prefixed = self.query_prefix + text
+        self.limits.validate_embedding(prefixed, self.model.max_seq_length)
+        return validate_vector(self.model.encode([prefixed],
                                                   normalize_embeddings=True)[0])
 
     def encode_passages(self, texts: list[str]) -> list[list[float]]:
         if any(self.limits.count(t) > 320 for t in texts):
             raise ValueError("Passage exceeds the frozen 320-token limit")
+        prefixed = [self.passage_prefix + text for text in texts]
+        for text in prefixed:
+            self.limits.validate_embedding(text, self.model.max_seq_length)
         return [validate_vector(v) for v in self.model.encode(
-            texts, normalize_embeddings=True, batch_size=32, show_progress_bar=False)]
+            prefixed, normalize_embeddings=True, batch_size=32, show_progress_bar=False)]

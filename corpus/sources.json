@@ -1,6 +1,6 @@
 {
-  "inspected_on": "2026-10-06",
-  "status": "Official PDF URLs inspected through web tools; bytes not yet downloaded, hashed, or ingested locally.",
+  "inspected_on": "2026-12-06",
+  "status": "Five preserved English snapshots plus a newly frozen official French B-13 PDF.",
   "documents": [
     {
       "id": "osfi-e21",
@@ -42,6 +42,16 @@
       "pdf_url": "https://www.bis.org/committees/bcbs/basel-framework/81535/chapter.pdf",
       "observed_pages": 15,
       "effective_from": "2019-12-15"
+    },
+    {
+      "id": "osfi-b13-fr",
+      "title": "Gestion du risque lié aux technologies et du cyberrisque",
+      "authority": "OSFI",
+      "language": "fr",
+      "published_at": "2022-07-31",
+      "source_url": "https://www.osfi-bsif.gc.ca/fr/consignes/repertoire-consignes/gestion-du-risque-lie-technologies-du-cyberrisque",
+      "pdf_url": "https://www.osfi-bsif.gc.ca/fr/print/pdf/node/570",
+      "observed_pages": 27
     }
   ]
 }
