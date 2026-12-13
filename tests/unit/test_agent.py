@@ -57,6 +57,38 @@ def test_successful_answer_contains_only_verified_claims():
     assert result.citations[0].pdf_page_index == 1
 
 
+@pytest.mark.parametrize("as_of,status,calls", [
+    (None, "answered", 4), (date(2025, 1, 1), "ambiguous_version", 0),
+])
+def test_observation_correlates_final_result_including_early_refusal(as_of, status, calls):
+    from contextlib import contextmanager
+
+    from risk_qa.agent import AnswerService
+
+    events = []
+
+    class Observation:
+        def node(self, name, function):
+            return function
+
+        @contextmanager
+        def request(self, trace_id, request, release_id):
+            events.append((trace_id, request, release_id))
+            yield self
+
+        def finish(self, result):
+            events.append(result)
+
+    llm = ScriptedLLM()
+    svc = AnswerService(FakeRetriever(), lambda: llm, "r1", date(2026, 10, 6),
+                        observation=Observation())
+    request = AskRequest(question="What does OSFI require?", as_of=as_of)
+    result = svc.answer(request)
+    assert result.status == status
+    assert result.provider_calls == len(llm.calls) == calls
+    assert events == [(result.trace_id, request, "r1"), result]
+
+
 def test_one_rewrite_and_one_repair_use_at_most_eight_calls():
     llm = ScriptedLLM(grades=[False, True], verdicts=["unsupported", "supported"])
     result = service(llm).answer(AskRequest(question="What does OSFI require?"))

@@ -1,0 +1,6 @@
+# Keep the historical riskqa database active on its English release.
+# Create this database once before ingestion. See README.md for first-run commands.
+services:
+  api:
+    environment:
+      DATABASE_URL: postgresql://risk:localdev@db:5432/riskqa_bilingual_20261206

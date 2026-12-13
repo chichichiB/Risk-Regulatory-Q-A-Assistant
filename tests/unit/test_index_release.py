@@ -25,11 +25,17 @@ def test_embedding_query_only_prefix_and_no_truncation():
     from risk_qa.embeddings import Embedder
 
     class Model:
+        max_seq_length = 512
+
         def encode(self, texts, **kwargs):
             self.texts = texts
             return [[1.0] + [0.0] * 383 for _ in texts]
 
     class Limits:
+        def validate_embedding(self, text, maximum=512):
+            if len(text) > maximum:
+                raise ValueError("long embedding input")
+
         def validate_query(self, text):
             if len(text) > 128:
                 raise ValueError("long query")

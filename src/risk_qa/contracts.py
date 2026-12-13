@@ -47,8 +47,8 @@ class CorpusManifest(Record):
 
     @model_validator(mode="after")
     def unique_sources(self) -> Self:
-        if len(self.sources) != 5 or len({s.doc_id for s in self.sources}) != 5:
-            raise ValueError("A corpus release must contain five unique sources")
+        if not self.sources or len({s.doc_id for s in self.sources}) != len(self.sources):
+            raise ValueError("A corpus release must contain nonempty, unique sources")
         return self
 
 
@@ -108,6 +108,7 @@ class ClaimVerdict(Record):
 
 class AskRequest(Record):
     question: str = Field(min_length=1, max_length=2000)
+    response_language: Literal["en", "fr"] | None = None
     authority: Literal["OSFI", "BCBS", "comparison"] | None = None
     as_of: date | None = None
 

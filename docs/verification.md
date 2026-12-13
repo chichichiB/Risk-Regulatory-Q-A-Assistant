@@ -1,5 +1,7 @@
 # Verification record
 
+> This record covers the original English release. The [bilingual development checks](bilingual-support.md#development-checks) cover the six-PDF release.
+
 Local verification on 6 October 2026 used Python 3.12.15 and CPU models.
 
 | Check | Result |

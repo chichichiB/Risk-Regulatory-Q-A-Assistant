@@ -1,5 +1,7 @@
 # Evaluation guide
 
+> The frozen question sets and results in this guide belong to the five-document English release. See the [bilingual development checks](bilingual-support.md#development-checks) for the newer release.
+
 This guide separates measured retrieval, a five-question live smoke check, and the completed frozen answer benchmark. The frozen corpus release is `fa82be6139b9eb4af71bce55`, with five official PDF snapshots, 110 pages and 181 chunks. The held-out dataset hash is in [eval/manifest.json](../eval/manifest.json). Preserve the exact gitignored PDF snapshots; a later generated PDF from the same official URL may have different bytes and must fail the manifest hash check rather than silently replace the evaluation corpus.
 
 ## Labeled sets and what the labels mean

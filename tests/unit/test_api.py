@@ -47,3 +47,16 @@ def test_refusal_and_dependency_failure_have_distinct_http_statuses():
         assert client.get("/ready").status_code == 503
         assert client.get("/health").status_code == 200
         assert client.post("/ask", json={"question": "Risk question"}).status_code == 503
+
+
+def test_api_shutdown_flushes_service_observations_once():
+    closed = []
+
+    class ObservedService(FakeService):
+        def close(self):
+            closed.append(True)
+
+    with client_for(ObservedService()) as client:
+        assert client.get("/health").status_code == 200
+        assert closed == []
+    assert closed == [True]

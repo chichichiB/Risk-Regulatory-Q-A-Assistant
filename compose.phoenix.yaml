@@ -1,0 +1,27 @@
+services:
+  phoenix:
+    image: arizephoenix/phoenix:20.23.0@sha256:c542e7de1dc1fdd0f938de337d44ebefa7266e91391eed6e7978523d7f6e1f2f
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6006:6006"
+    environment:
+      PHOENIX_WORKING_DIR: /mnt/data
+      PHOENIX_ENABLE_AUTH: "false"
+      PHOENIX_TELEMETRY_ENABLED: "false"
+      PHOENIX_ALLOW_EXTERNAL_RESOURCES: "false"
+      PHOENIX_ENABLE_MCP_SERVER: "false"
+    volumes:
+      - phoenix_data:/mnt/data
+  api:
+    restart: unless-stopped
+    environment:
+      PHOENIX_TRACING: "true"
+      PHOENIX_ENDPOINT: http://phoenix:6006/v1/traces
+      PHOENIX_PROJECT: risk-regulatory-qa
+    depends_on:
+      db:
+        condition: service_healthy
+      phoenix:
+        condition: service_started
+volumes:
+  phoenix_data:

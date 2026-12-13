@@ -1,5 +1,7 @@
 # Interview guide: design choices, evidence and limits
 
+> The model choices and benchmark figures below describe the original English release. The [bilingual release](bilingual-support.md) uses multilingual models, six PDFs and a React chat interface. Its development checks have a separate scope.
+
 This guide explains the engineering decisions in the Risk Regulatory Q&A Assistant. It separates measured retrieval, the five-question live smoke, and the completed held-out answer benchmark from the human review still needed for factual claims.
 
 ## What problem does the project solve?

@@ -10,6 +10,7 @@ from openai.types.responses import ResponseInputParam
 from pydantic import BaseModel, ConfigDict
 
 from risk_qa.contracts import Claim, ClaimVerdict
+from risk_qa.observability import Observation
 
 
 class Output(BaseModel):
@@ -93,7 +94,7 @@ class CallBudget:
 
 
 class LLMClient:
-    def __init__(self, settings, ledger: SpendLedger):
+    def __init__(self, settings, ledger: SpendLedger, observation: Observation | None = None):
         from openai import OpenAI
 
         if not settings.openai_api_key or not settings.openai_model:
@@ -105,6 +106,8 @@ class LLMClient:
                                  settings.openai_output_usd_per_million, settings.max_provider_calls)
         self.client = OpenAI(api_key=settings.openai_api_key.get_secret_value(), max_retries=0,
                              timeout=settings.provider_timeout_seconds)
+        if observation is not None:
+            self.client = observation.wrap_openai(self.client)
         self.deadline = time.monotonic() + settings.request_timeout_seconds
         self.usage: list[dict[str, str | int]] = []
 
